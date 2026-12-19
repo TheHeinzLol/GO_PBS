@@ -1,4 +1,4 @@
-package main
+package stream
 
 import (
 	"bytes"
@@ -14,27 +14,28 @@ func main () {
 	if err != nil {
 		log.Fatalf("error", "error", err)
 	}
-	lines := getLinesChannel(f)
+	lines := GetLinesChannel(f)
 	for line := range lines {
 		fmt.Println(line)
 	}
 }
 
-func getLinesChannel(f io.ReadCloser) <- chan string {
+func GetLinesChannel(f io.ReadCloser) <- chan string {
 	out := make(chan string, 1)
 
 	go func() {
 		defer f.Close()
 		defer close(out)
 
-
 		var str string
 		for {
 			data := make([]byte, 8)
-			_, err := f.Read(data)
+			n, err := f.Read(data)
 			if err != nil {
 				break
 			}
+
+			data = data[:n]
 			if i := bytes.IndexByte(data, '\n'); i > 0 {
 				str += string(data[:i])
 				data = data[i+1:]
@@ -50,3 +51,4 @@ func getLinesChannel(f io.ReadCloser) <- chan string {
 
 	return out
 }
+

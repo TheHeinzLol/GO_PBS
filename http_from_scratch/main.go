@@ -1,6 +1,7 @@
 package main
 
 import (
+	myReader "pbs.http/pkg/stream"
 	"bufio"
 	"fmt"
 	"log"
@@ -34,8 +35,20 @@ func main() {
 		log.Fatalf("[SERVER] Failed to bind to port %v:\n%v", port, err)
 	}
 	// Release the port upon server stop
+	defer fmt.Println("Connection has been closed")
 	defer listener.Close()
 
 	fmt.Printf("[SERVER] Listening at %v\n", listener.Addr())
 
+	for {
+		conn, err := listener.Accept()
+		if err != nil {
+			log.Fatalf("error", "error", err)
+		}
+		lines := myReader.GetLinesChannel(conn)
+		for line := range lines {
+			fmt.Println(line)
+		}
+		break
+	}
 }
